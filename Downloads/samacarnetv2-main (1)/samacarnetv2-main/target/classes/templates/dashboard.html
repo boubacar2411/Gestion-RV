@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Bilan Mensuel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; }
+        .stat-card { border-radius: 12px; border: none; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .stat-val { font-size: 2rem; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/"><span th:text="${store.name}">Boutique</span> - Point de Vente</a>
+        <div class="d-flex gx-2 align-items-center">
+            <a href="/" class="btn btn-sm btn-outline-info mx-2">Retour Caisse</a>
+            <form th:action="@{/logout}" method="post">
+                <button class="btn btn-outline-light btn-sm" type="submit">Déconnexion</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Bilan Mensuel</h2>
+        
+        <div class="d-flex gx-2">
+            <a th:href="@{/dashboard/export(month=${currentMonth})}" class="btn btn-success"><i class="fa fa-file-excel"></i> Exporter Excel</a>
+        </div>
+    </div>
+    
+    <div class="card shadow-sm p-3 mb-4 border-0">
+        <form th:action="@{/dashboard}" method="get" class="row g-2 align-items-center">
+            <div class="col-md-3">
+                <input type="month" name="month" th:value="${currentMonth}" class="form-control" title="Mois">
+            </div>
+            <div class="col-md-4">
+                <input type="text" name="search" th:value="${search}" class="form-control" placeholder="Rechercher: N° Facture ou Client">
+            </div>
+            <div class="col-md-3">
+                <input type="text" name="vendeur" th:value="${vendeur}" class="form-control" placeholder="Numéro Vendeur">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="fa fa-search"></i> Filtrer</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Indicateurs -->
+    <div class="row mb-4 justify-content-center">
+        <div class="col-md-4 mb-3 mb-md-0">
+            <div class="card stat-card bg-primary text-white p-3 h-100">
+                <div class="text-uppercase small">Chiffre d'Affaires</div>
+                <div class="stat-val"><span th:text="${#numbers.formatDecimal(totalCa, 1, 0)}"></span> F</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stat-card bg-success text-white p-3 h-100">
+                <div class="text-uppercase small">Nb de Factures</div>
+                <div class="stat-val" th:text="${nbFactures}">0</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Liste des factures -->
+    <div class="card shadow-sm p-4 border-0" style="border-radius: 12px;">
+        <h4 class="mb-3">Historique des ventes (<span th:text="${currentMonth}"></span>)</h4>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>N° Facture</th>
+                        <th>Client</th>
+                        <th>Date et Heure</th>
+                        <th>Vendeur (Téléphone)</th>
+                        <th>Montant TOTAL</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${invoices.empty}">
+                        <td colspan="4" class="text-center text-muted py-4">Aucune vente enregistrée pour ce mois.</td>
+                    </tr>
+                    <tr th:each="inv : ${invoices}">
+                        <td class="fw-bold text-primary" th:text="${inv.invoiceNumber}"></td>
+                        <td th:text="${inv.clientName}"></td>
+                        <td th:text="${#temporals.format(inv.createdAt, 'dd/MM/yyyy HH:mm')}"></td>
+                        <td th:text="${inv.createdBy.phoneNumber}"></td>
+                        <td class="fw-bold"><span th:text="${#numbers.formatDecimal(inv.totalAmount, 1, 0)}"></span> F</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-info me-1" th:onclick="'openInvoiceModal(' + ${inv.id} + ')'" title="Consulter">
+                                <i class="fa fa-eye"></i>
+                            </button>
+                            <a th:href="@{'/invoice/' + ${inv.id} + '/pdf?format=A4'}" target="_blank" class="btn btn-sm btn-outline-primary me-1" title="Version A4">
+                                <i class="fa fa-file-pdf"></i>
+                            </a>
+                            <a th:href="@{'/invoice/' + ${inv.id} + '/pdf?format=80mm'}" target="_blank" class="btn btn-sm btn-outline-secondary" title="Version Ticket">
+                                <i class="fa fa-receipt"></i>
+                            </a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de visualisation de facture -->
+<div class="modal fade" id="invoiceModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header bg-dark text-white">
+        <h5 class="modal-title">Détails de la Facture</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-0" style="min-height: 500px;">
+        <iframe id="invoiceIframe" src="" style="width: 100%; height: 600px; border: none;"></iframe>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function openInvoiceModal(invoiceId) {
+        document.getElementById('invoiceIframe').src = '/invoice/' + invoiceId + '/view';
+        var myModal = new bootstrap.Modal(document.getElementById('invoiceModal'));
+        myModal.show();
+    }
+</script>
+</body>
+</html>

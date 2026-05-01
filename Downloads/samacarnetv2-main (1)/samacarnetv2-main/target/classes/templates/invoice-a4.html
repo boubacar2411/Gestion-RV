@@ -1,0 +1,77 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <style>
+        body { font-family: Arial, sans-serif; font-size: 14px; background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAAcSURBVChTYyAJTJkyxQaEoVzcgGiFowA7YGAAAHnAB+GJO3wyAAAAAElFTkSuQmCC'); background-repeat: repeat; }
+        .header { width: 100%; margin-bottom: 30px; background-color: rgba(255, 255, 255, 0.8); }
+        .logo { width: 150px; height: auto; margin-bottom: 10px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .total-row { font-weight: bold; }
+        .text-right { text-align: right; }
+        .cachet-container { width: 100%; text-align: right; margin-top: 20px; }
+        .cachet { display: inline-block; border: 3px solid #d32f2f; color: #d32f2f; padding: 10px 15px; border-radius: 8px; text-align: center; width: 180px; font-weight: bold; }
+        .cachet-title { font-size: 22px; letter-spacing: 2px; margin-bottom: 3px; }
+        .cachet-date { font-size: 12px; margin-bottom: 3px; }
+        .cachet-store { font-size: 11px; text-transform: uppercase; border-top: 1px dashed #d32f2f; padding-top: 5px; }
+    </style>
+</head>
+<body>
+    <table class="header">
+        <tr>
+            <td style="border:none; width: 60%;">
+                <div th:if="${logoUrl != null}"><img th:src="${logoUrl}" class="logo" alt="Logo" /></div>
+                <h2 th:text="${store.name}" style="margin: 10px auto 15px auto; font-weight: bold; color: #0056b3; border: 2px solid #0056b3; padding: 10px; text-align: center; border-radius: 8px; width: 80%; display: block; background-color: #f4f8fc; text-transform: uppercase;">Nom Boutique</h2>
+                <div th:if="${not #strings.isEmpty(store.description)}" style="font-style: italic; font-size: 12px; color: #555; margin-bottom: 5px;" th:text="${store.description}"></div>
+                <div th:if="${not #strings.isEmpty(store.ninea)}" style="font-size: 12px; font-weight: bold; margin-bottom: 10px;">NINEA : <span th:text="${store.ninea}"></span></div>
+                <p style="margin-top: 0;">Adresse: <span th:text="${store.address}"></span><br/>
+                   Tel: <span th:text="${store.phoneNumber}"></span></p>
+            </td>
+            <td style="border:none; text-align: right;">
+                <h1>FACTURE</h1>
+                <p>N° <span th:text="${invoice.invoiceNumber}"></span><br/>
+                   Date : <span th:text="${#temporals.format(invoice.createdAt, 'dd/MM/yyyy HH:mm')}"></span><br/>
+                   Client : <span th:text="${not #strings.isEmpty(invoice.clientName) ? invoice.clientName : 'Client Comptant'}"></span><br/>
+                   Paiement : <span th:text="${not #strings.isEmpty(invoice.paymentMethod) ? invoice.paymentMethod : 'Espèce'}"></span></p>
+            </td>
+        </tr>
+    </table>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Désignation</th>
+                <th>Qté</th>
+                <th class="text-right">P.U</th>
+                <th class="text-right">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="item : ${invoice.items}">
+                <td th:text="${item.designation}"></td>
+                <td th:text="${item.quantity}"></td>
+                <td class="text-right" th:text="${item.unitPrice}"></td>
+                <td class="text-right" th:text="${item.quantity * item.unitPrice}"></td>
+            </tr>
+            <tr class="total-row">
+                <td colspan="3" class="text-right">TOTAL NET</td>
+                <td class="text-right"><span th:text="${invoice.totalAmount}"></span> FCFA</td>
+            </tr>
+        </tbody>
+    </table>
+    
+    <div class="cachet-container">
+        <div class="cachet">
+            <div class="cachet-title">PAYÉ</div>
+            <div class="cachet-date">Le <span th:text="${#temporals.format(invoice.createdAt, 'dd/MM/yyyy à HH:mm')}"></span></div>
+            <div class="cachet-store" th:text="${store.name}"></div>
+            <div th:if="${not #strings.isEmpty(store.ninea)}" style="font-size: 10px; margin-top: 2px; text-transform: uppercase;">NINEA: <span th:text="${store.ninea}"></span></div>
+        </div>
+    </div>
+    
+    <div style="margin-top: 50px; text-align: center; font-size: 12px; color: #555;">
+        <p>Merci de votre visite !</p>
+    </div>
+</body>
+</html>

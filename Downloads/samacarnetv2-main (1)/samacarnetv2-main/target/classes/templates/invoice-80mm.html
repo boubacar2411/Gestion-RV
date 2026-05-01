@@ -1,0 +1,71 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <style>
+        @page { size: 80mm auto; margin: 5mm; }
+        body { font-family: 'Courier New', Courier, monospace; font-size: 11px; margin: 0; padding: 0; text-align: center; background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAAcSURBVChTYyAJTJkyxQaEoVzcgGiFowA7YGAAAHnAB+GJO3wyAAAAAElFTkSuQmCC'); background-repeat: repeat; }
+        .divider { border-bottom: 1px dashed #000; margin: 5px 0; }
+        .text-left { text-align: left; }
+        .text-right { text-align: right; }
+        table { width: 100%; border-collapse: collapse; margin-top: 5px; }
+        td { padding: 2px 0; }
+        .bold { font-weight: bold; }
+        .logo { width: 120px; height: auto; margin-bottom: 5px; }
+        .cachet-container { width: 100%; text-align: center; margin-top: 10px; margin-bottom: 5px; }
+        .cachet { display: inline-block; border: 2px solid #d32f2f; color: #d32f2f; padding: 5px 10px; border-radius: 6px; text-align: center; width: 85%; font-weight: bold; }
+        .cachet-title { font-size: 14px; letter-spacing: 1px; margin-bottom: 2px; }
+        .cachet-date { font-size: 9px; margin-bottom: 2px; }
+        .cachet-store { font-size: 8px; text-transform: uppercase; border-top: 1px dashed #d32f2f; padding-top: 3px; }
+    </style>
+</head>
+<body>
+    <div th:if="${logoUrl != null}"><img th:src="${logoUrl}" class="logo" alt="Logo" /></div>
+    <h3 style="margin: 5px auto; font-weight: bold; color: #0056b3; border: 2px solid #0056b3; padding: 5px; border-radius: 6px; display: block; text-align: center; width: 90%; background-color: #f4f8fc; text-transform: uppercase;" th:text="${store.name}">Nom Boutique</h3>
+    <p th:if="${not #strings.isEmpty(store.description)}" style="margin: 2px 0; font-style: italic; font-size: 9px; color: #333;" th:text="${store.description}"></p>
+    <p th:if="${not #strings.isEmpty(store.ninea)}" style="margin: 2px 0; font-weight: bold; font-size: 9px;">NINEA : <span th:text="${store.ninea}"></span></p>
+    <p style="margin: 2px 0;"><span th:text="${store.address}"></span><br/>
+       Tel: <span th:text="${store.phoneNumber}"></span></p>
+       
+    <div class="divider"></div>
+       
+    <p style="margin: 2px 0;" class="text-left">Date : <span th:text="${#temporals.format(invoice.createdAt, 'dd/MM/yyyy HH:mm')}"></span><br/>
+       Ticket N° : <span th:text="${invoice.invoiceNumber}"></span><br/>
+       Client: <span th:text="${not #strings.isEmpty(invoice.clientName) ? invoice.clientName : 'Client Comptant'}"></span><br/>
+       Paiement: <span th:text="${not #strings.isEmpty(invoice.paymentMethod) ? invoice.paymentMethod : 'Espèce'}"></span></p>
+       
+    <div class="divider"></div>
+    
+    <table>
+        <tr th:each="item : ${invoice.items}">
+            <td class="text-left">
+                <span th:text="${item.designation}"></span>
+                <br/>
+                <span style="font-size: 9px;" th:text="${item.quantity} + ' x ' + ${item.unitPrice}"></span>
+            </td>
+            <td class="text-right" th:text="${item.quantity * item.unitPrice}"></td>
+        </tr>
+    </table>
+    
+    <div class="divider"></div>
+    
+    <table style="font-size: 13px;">
+        <tr class="bold">
+            <td class="text-left">TOTAL NET</td>
+            <td class="text-right"><span th:text="${invoice.totalAmount}"></span> FCFA</td>
+        </tr>
+    </table>
+    
+    <div class="cachet-container">
+        <div class="cachet">
+            <div class="cachet-title">PAYÉ</div>
+            <div class="cachet-date">Le <span th:text="${#temporals.format(invoice.createdAt, 'dd/MM/yyyy à HH:mm')}"></span></div>
+            <div class="cachet-store" th:text="${store.name}"></div>
+            <div th:if="${not #strings.isEmpty(store.ninea)}" style="font-size: 8px; margin-top: 2px; text-transform: uppercase;">NINEA: <span th:text="${store.ninea}"></span></div>
+        </div>
+    </div>
+    
+    <div class="divider"></div>
+    
+    <p style="margin-top: 10px;">Merci de votre visite !</p>
+</body>
+</html>
